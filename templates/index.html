@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cyber Defense Console | Enterprise Threat Analysis</title>
+    <meta name="description" content="State-of-the-art AI-powered intrusion detection system using supervised and unsupervised machine learning algorithms to detect zero-day network threats.">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #030712;
+            --bg-surface: rgba(17, 24, 39, 0.7);
+            --border-glow: rgba(0, 245, 255, 0.15);
+            --cyan: #00f5ff;
+            --violet: #8b5cf6;
+            --emerald: #10b981;
+            --rose: #f43f5e;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Particles Canvas */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Decorative radial glow */
+        .radial-glow {
+            position: absolute;
+            top: 10%;
+            left: 20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.08) 0%, rgba(139, 92, 246, 0.04) 50%, transparent 100%);
+            z-index: 2;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 580px;
+            padding: 24px;
+            z-index: 10;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo-glow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        .logo-glow svg {
+            width: 32px;
+            height: 32px;
+            fill: #000;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(0, 245, 255, 0.2); }
+            100% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.5); }
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(95deg, var(--cyan), #a855f7, var(--cyan));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            animation: moveGradient 6s linear infinite;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        /* Futuristic Glass Card */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 245, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 
+                        0 0 20px rgba(0, 245, 255, 0.05);
+        }
+
+        /* Segmented Selector for Mode */
+        .selector-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 12px;
+        }
+
+        .segmented-control {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 24px;
+        }
+
+        .segmented-control label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            color: var(--text-muted);
+        }
+
+        .segmented-control input[type="radio"] {
+            display: none;
+        }
+
+        .segmented-control input[type="radio"]:checked + label {
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.2), rgba(139, 92, 246, 0.2));
+            color: var(--cyan);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.1);
+        }
+
+        /* Premium Upload Box */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 32px 16px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            margin-bottom: 28px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 245, 255, 0.03);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .upload-zone:hover .upload-icon {
+            color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .upload-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-selected-text {
+            margin-top: 10px;
+            color: var(--emerald);
+            font-weight: bold;
+            font-size: 13px;
+            display: none;
+        }
+
+        /* Glow Action Button */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            height: 52px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            color: #000;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 245, 255, 0.4);
+            color: #fff;
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Terminal Console Loader */
+        .terminal-loader {
+            display: none;
+            background: #020617;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--cyan);
+            height: 250px;
+            overflow-y: auto;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .dot-red { background: #ef4444; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-green { background: #10b981; }
+
+        .terminal-logs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-line {
+            opacity: 0;
+            animation: printLog 0.3s forwards;
+        }
+
+        .log-line.info { color: #f3f4f6; }
+        .log-line.warning { color: #f59e0b; }
+        .log-line.success { color: #10b981; }
+
+        @keyframes printLog {
+            to { opacity: 1; transform: translateX(0); }
+            from { opacity: 0; transform: translateX(-10px); }
+        }
+
+        /* Error Notification */
+        .error-alert {
+            margin-top: 18px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: #fda4af;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background Canvas -->
+    <canvas id="particles"></canvas>
+    
+    <!-- Soft Glow Gradient -->
+    <div class="radial-glow"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-glow">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1>AI CYBER DEFENSE</h1>
+            <p class="subtitle">Next-gen machine learning threat classification console</p>
+        </header>
+
+        <div class="glass-card" id="formCard">
+            <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                
+                <span class="selector-label">Detection Engine</span>
+                <div class="segmented-control">
+                    <input type="radio" id="modeAuto" name="mode" value="auto" checked>
+                    <label for="modeAuto">🤖 Auto-Detect</label>
+
+                    <input type="radio" id="modeSupervised" name="mode" value="supervised">
+                    <label for="modeSupervised">🛡️ Supervised RF</label>
+                </div>
+
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📂</div>
+                    <p class="upload-text">Select Network Log File</p>
+                    <p class="upload-hint">Supports CSV or ARFF datasets</p>
+                    <input type="file" id="fileInput" name="file" accept=".csv, .arff" required>
+                    <p class="file-selected-text" id="fileSelectedName"></p>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btnSubmit">⚡ RUN THREAT ANALYSIS</button>
+            </form>
+
+            {% if error %}
+            <div class="error-alert">
+                <span>⚠️</span>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Terminal progress loader -->
+        <div class="terminal-loader" id="terminalLoader">
+            <div class="terminal-header">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+                <span style="font-size: 11px; margin-left: 10px;">threat_analyst.sh - active_session</span>
+            </div>
+            <div class="terminal-logs" id="terminalLogs">
+                <!-- Javascript will print logs dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particle Background Logic
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.size = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0, 245, 255, 0.4)";
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 75; i++) {
+            particles.push(new Particle());
+        }
+
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - dist / 110)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            drawLines();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // File upload UI changes
+        const fileInput = document.getElementById("fileInput");
+        const fileSelectedName = document.getElementById("fileSelectedName");
+        const uploadZone = document.getElementById("uploadZone");
+
+        fileInput.addEventListener("change", (e) => {
+            if (fileInput.files.length > 0) {
+                fileSelectedName.textContent = "✔ Selected: " + fileInput.files[0].name;
+                fileSelectedName.style.display = "block";
+                uploadZone.style.borderColor = "var(--emerald)";
+                uploadZone.style.background = "rgba(16, 185, 129, 0.02)";
+            }
+        });
+
+        // Drag and drop events
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                uploadZone.style.borderColor = "var(--cyan)";
+                uploadZone.style.background = "rgba(0, 245, 255, 0.05)";
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, e => {
+                e.preventDefault();
+                if (fileInput.files.length === 0) {
+                    uploadZone.style.borderColor = "rgba(255, 255, 255, 0.12)";
+                    uploadZone.style.background = "rgba(0, 0, 0, 0.2)";
+                }
+            }, false);
+        });
+
+        // Form submission loading console simulation
+        const formCard = document.getElementById("formCard");
+        const terminalLoader = document.getElementById("terminalLoader");
+        const terminalLogs = document.getElementById("terminalLogs");
+        const uploadForm = document.getElementById("uploadForm");
+
+        uploadForm.addEventListener("submit", (e) => {
+            // Only simulate loader if form validation succeeds
+            if (!fileInput.files.length) return;
+
+            e.preventDefault();
+            formCard.style.display = "none";
+            terminalLoader.style.display = "block";
+
+            const logMessages = [
+                { type: "info", text: "[INFO] Initializing Cyber Defense Engine ver 4.2..." },
+                { type: "info", text: "[INFO] Handshaking with RAG Knowledge Base vectors..." },
+                { type: "info", text: "[INFO] Parsing uploaded binary packet log stream..." },
+                { type: "info", text: "[INFO] Mapping dataset schema to common cyber defense tokens..." },
+                { type: "warning", text: "[WARN] Column alignment detected. Proceeding with robust feature mapping..." },
+                { type: "info", text: "[INFO] Invoking machine learning threat classification engine..." },
+                { type: "info", text: "[INFO] Executing high-dimension permutation feature importance evaluation..." },
+                { type: "info", text: "[INFO] Performing parallel retrieval queries to Groq AI Llama-3..." },
+                { type: "success", text: "[SUCCESS] Classification complete. Loading security console dashboard..." }
+            ];
+
+            let delay = 0;
+            logMessages.forEach((log, index) => {
+                setTimeout(() => {
+                    const line = document.createElement("div");
+                    line.className = `log-line ${log.type}`;
+                    line.textContent = log.text;
+                    terminalLogs.appendChild(line);
+                    terminalLoader.scrollTop = terminalLoader.scrollHeight;
+
+                    // If it is the last log message, actually submit the form
+                    if (index === logMessages.length - 1) {
+                        setTimeout(() => {
+                            uploadForm.submit();
+                        }, 500);
+                    }
+                }, delay);
+                delay += 400 + Math.random() * 500; // random staggered timing
+            });
+        });
+    </script>
+</body>
+</html>

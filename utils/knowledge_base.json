@@ -1,0 +1,27 @@
+[
+  {
+    "attack": "DDoS",
+    "description": "Distributed Denial of Service attack floods the network with traffic causing disruption.",
+    "indicators": "high traffic, many connections, abnormal packet rate"
+  },
+  {
+    "attack": "Port Scan",
+    "description": "Attacker scans ports to find vulnerabilities.",
+    "indicators": "multiple ports accessed, short duration, repeated attempts"
+  },
+  {
+    "attack": "Brute Force",
+    "description": "Repeated login attempts to guess credentials.",
+    "indicators": "many failed logins, repeated access attempts"
+  },
+  {
+    "attack": "Normal",
+    "description": "Legitimate traffic behavior.",
+    "indicators": "stable traffic, consistent patterns"
+  },
+  {
+    "attack": "Custom Scan",
+    "description": "Scanning network ports",
+    "indicators": "Port 8080 traffic"
+  }
+]

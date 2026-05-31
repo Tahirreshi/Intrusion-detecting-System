@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cyber Defense Console | Active Threat Intelligence Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-base: #030712;
+            --bg-card: rgba(17, 24, 39, 0.55);
+            --border-glow: rgba(0, 245, 255, 0.1);
+            --cyan: #00f5ff;
+            --violet: #8b5cf6;
+            --emerald: #10b981;
+            --warning: #f59e0b;
+            --rose: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 245, 255, 0.04) 0%, transparent 40%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(3, 7, 18, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 245, 255, 0.5);
+        }
+
+        /* Layout Structure */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.9);
+            border-right: 1px solid var(--border-glow);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            padding: 24px 16px;
+        }
+
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Logo */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.25);
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #000;
+        }
+
+        .logo-text h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text span {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation Links */
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            color: var(--cyan);
+            background: rgba(0, 245, 255, 0.05);
+            border-color: rgba(0, 245, 255, 0.15);
+            box-shadow: inset 0 0 12px rgba(0, 245, 255, 0.03);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+        }
+
+        /* System Status Indicator */
+        .system-status {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+        .status-dot.HIGH {
+            background: var(--rose);
+            box-shadow: 0 0 8px var(--rose);
+            animation: pulseStrobe 1s infinite alternate;
+        }
+        .status-dot.MEDIUM {
+            background: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+        }
+
+        .status-text h4 {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+        .status-text p {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Top Header */
+        header {
+            padding: 20px 40px;
+            background: rgba(3, 7, 18, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .header-title p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            outline: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-glow {
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            color: #000;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.35);
+            color: #fff;
+        }
+
+        /* Tab Content Panel Container */
+        .content-body {
+            padding: 32px 40px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-panel.active {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glassmorphic Panel Card */
+        .panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 12px;
+        }
+
+        .panel-title-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Metrics grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(0, 245, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 245, 255, 0.02);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-value.normal {
+            background: linear-gradient(90deg, var(--emerald), #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value.intrusion {
+            background: linear-gradient(90deg, var(--rose), #fda4af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Threat profile overview style */
+        .threat-profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .threat-profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .profile-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .profile-lbl {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .profile-val {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .badge-threat {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .badge-threat.LOW { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-threat.MEDIUM { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+        .badge-threat.HIGH { 
+            background: rgba(239, 68, 68, 0.1); 
+            color: var(--rose); 
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            animation: pulseStrobe 1s infinite alternate;
+        }
+
+        .risk-slider {
+            display: flex;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .slider-segment {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .slider-segment.low { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 185, 129, 0.3); }
+        .slider-segment.med { background: var(--warning); box-shadow: 0 0 6px rgba(245, 158, 11, 0.3); }
+        .slider-segment.high { background: var(--rose); box-shadow: 0 0 6px rgba(239, 68, 68, 0.3); }
+
+        .recommendation-alert {
+            background: rgba(139, 92, 246, 0.06);
+            border-left: 3px solid var(--violet);
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #d8b4fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alerts-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .alert-box {
+            background: rgba(239, 68, 68, 0.05);
+            border-left: 3px solid var(--rose);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fca5a5;
+        }
+
+        /* Charts panel */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 300px;
+            position: relative;
+        }
+
+        /* Generative Report Cards */
+        .generative-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .generative-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.12);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: border-color 0.25s ease;
+        }
+        .generative-card:hover {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .generative-tag {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--rose);
+            letter-spacing: 0.5px;
+            background: rgba(239, 68, 68, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        .gen-item {
+            margin-bottom: 12px;
+        }
+        .gen-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--cyan);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .gen-val {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        /* Security Auditor Tab styles */
+        .filter-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .search-control {
+            flex-grow: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 10px 14px 10px 36px;
+            font-family: inherit;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.05);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .select-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            min-width: 150px;
+        }
+        .select-control:focus {
+            border-color: var(--cyan);
+        }
+        .select-control option {
+            background: #0d1117;
+            color: #fff;
+        }
+
+        /* Paginated Logs Table styling */
+        .table-panel {
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .scroll-container {
+            max-height: 480px;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .custom-table th {
+            background: rgba(10, 15, 26, 0.95);
+            padding: 14px 18px;
+            font-weight: 600;
+            color: var(--cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .custom-table td {
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #cbd5e1;
+        }
+
+        .custom-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .custom-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+        }
+
+        /* Badges inside table */
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--rose); border: 1px solid rgba(239, 68, 68, 0.15); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.15); }
+
+        .table-pagination {
+            padding: 14px 20px;
+            background: rgba(3, 7, 18, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pagination-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pagination-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* AI Assistant Tab styles */
+        .chat-container {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 24px;
+            height: 580px;
+        }
+        @media (max-width: 900px) {
+            .chat-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .chat-sidebar {
+                display: none;
+            }
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .chat-body {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+        .chat-msg.system {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+        }
+        .chat-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.12), rgba(139, 92, 246, 0.12));
+            border: 1px solid rgba(0, 245, 255, 0.18);
+            color: #fff;
+        }
+
+        .chat-footer {
+            padding: 14px;
+            background: rgba(3, 7, 18, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-txt-input {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-family: inherit;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .chat-txt-input:focus {
+            border-color: var(--cyan);
+        }
+
+        .chat-sidebar {
+            background: rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            overflow-y: auto;
+        }
+
+        .quick-question {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .quick-question:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 245, 255, 0.02);
+            color: #fff;
+        }
+
+        /* Threat Signature KB styles */
+        .signatures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .sig-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.25s ease;
+        }
+        .sig-card:hover {
+            border-color: var(--violet);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.04);
+        }
+
+        .sig-head {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--violet);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sig-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .sig-indicators {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+        .form-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-family: inherit;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--violet);
+        }
+
+        /* Model performance styles */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .info-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .info-table tr td:first-child {
+            font-weight: 600;
+            color: var(--text-muted);
+            width: 180px;
+        }
+        .info-table tr td:last-child {
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-circle-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .metric-circle-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .metric-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid var(--violet);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+        }
+        .metric-circle.accuracy { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 245, 255, 0.2); }
+        .metric-circle.precision { border-color: var(--violet); }
+        .metric-circle.recall { border-color: var(--emerald); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+        .metric-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Live Threat Simulator tab */
+        .sim-console {
+            background: #020617;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            height: 380px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .sim-line {
+            color: #94a3b8;
+            line-height: 1.4;
+            display: flex;
+            gap: 10px;
+        }
+        .sim-line.normal { color: var(--emerald); }
+        .sim-line.anomaly {
+            color: var(--rose);
+            background: rgba(239, 68, 68, 0.08);
+            border-left: 2px solid var(--rose);
+            padding-left: 4px;
+            animation: flashText 0.3s ease;
+        }
+        .sim-line.header {
+            color: var(--cyan);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+            padding-bottom: 6px;
+            font-weight: 700;
+        }
+
+        @keyframes flashText {
+            0% { background: rgba(239, 68, 68, 0.3); }
+            100% { background: rgba(239, 68, 68, 0.08); }
+        }
+
+        .pulse-beacon {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--rose);
+            box-shadow: 0 0 10px var(--rose);
+            display: inline-block;
+            margin-right: 6px;
+            animation: pulseStrobe 0.8s infinite alternate;
+        }
+
+        @keyframes pulseStrobe {
+            0% { box-shadow: 0 0 4px var(--rose); opacity: 0.5; }
+            100% { box-shadow: 0 0 15px var(--rose); opacity: 1; }
+        }
+
+        /* Print formatting */
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .sidebar, header, .btn, .chat-sidebar, .chat-footer, .filter-row, .pagination-btns {
+                display: none !important;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .tab-panel {
+                display: block !important;
+                page-break-after: always;
+            }
+            .panel {
+                border: 1px solid #ddd !important;
+                background: #fff !important;
+                box-shadow: none !important;
+                margin-bottom: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <h2>CYBER DEFENSE</h2>
+                <span>SOC Engine v4.2</span>
+            </div>
+        </div>
+
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchTab('dashboard')">
+                <span class="nav-icon">📊</span> Overview Dashboard
+            </li>
+            <li class="nav-item" onclick="switchTab('auditor')">
+                <span class="nav-icon">🛡️</span> Log Auditor
+            </li>
+            <li class="nav-item" onclick="switchTab('chat')">
+                <span class="nav-icon">💬</span> AI Analyst Chat
+            </li>
+            <li class="nav-item" onclick="switchTab('signatures')">
+                <span class="nav-icon">📚</span> Signatures Library
+            </li>
+            <li class="nav-item" onclick="switchTab('simulator')">
+                <span class="nav-icon">⚡</span> Threat Simulator
+            </li>
+            <li class="nav-item" onclick="switchTab('model-info')">
+                <span class="nav-icon">⚙️</span> Model Performance
+            </li>
+        </ul>
+
+        <div class="system-status">
+            <div class="status-dot {{ threat_level }}" id="statusDot"></div>
+            <div class="status-text">
+                <h4 id="statusTitle">System Secure</h4>
+                <p id="statusDesc">Monitoring network logs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+        <header>
+            <div class="header-title">
+                <h1 id="pageTitle">Security Overview Dashboard</h1>
+                <p>AI-assisted network intrusion classification & telemetry</p>
+            </div>
+            <div class="header-actions">
+                <a href="/" class="btn">📂 Upload Dataset</a>
+                <button class="btn btn-glow" onclick="window.print()">🖨️ Export SOC Report</button>
+            </div>
+        </header>
+
+        <div class="content-body">
+            
+            <!-- TAB 1: OVERVIEW DASHBOARD -->
+            <div id="tab-dashboard" class="tab-panel active">
+                
+                <!-- Metrics overview -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">🛡️ Network Traffic Summary</span>
+                    </h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <p class="stat-label">Total Events Analyzed</p>
+                            <p class="stat-value" id="countTotal">{{ total }}</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-label">Normal Flow</p>
+                            <p class="stat-value normal" id="countNormal">{{ normal }}</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="stat-label">Detected Intrusions</p>
+                            <p class="stat-value intrusion" id="countIntrusion">{{ intrusion }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Threat Intelligence Profiles -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">🧠 Active Threat Assessment</span>
+                    </h2>
+                    <div class="threat-profile-grid">
+                        <div class="profile-list">
+                            <div class="profile-row">
+                                <span class="profile-lbl">Threat Level Evaluation</span>
+                                <span class="badge-threat {{ threat_level }}" id="threatBadge">{{ threat_level }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-lbl">Classification Model Mode</span>
+                                <span class="profile-val" style="color: var(--violet); text-transform: uppercase;">{{ mode }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-lbl">Dominant Intrusion Pattern</span>
+                                <span class="profile-val" style="color: var(--cyan);">{{ top_attack }}</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-list">
+                            <span class="profile-lbl">Risk Severity Distribution</span>
+                            <div class="risk-slider">
+                                <div class="slider-segment low" id="sliderLow"></div>
+                                <div class="slider-segment med" id="sliderMed"></div>
+                                <div class="slider-segment high" id="sliderHigh"></div>
+                            </div>
+                            
+                            <div class="recommendation-alert">
+                                <span>🎯</span>
+                                <div>
+                                    <strong>Mitigation Guideline:</strong>
+                                    <span style="display: block; font-size: 12px; margin-top: 2px;">{{ recommendation }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if alerts %}
+                    <div class="alerts-wrapper">
+                        {% for alert in alerts %}
+                        <div class="alert-box">⚠️ {{ alert }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Visual Intelligence Charts -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">📊 Network Telemetry Analytics</span>
+                    </h2>
+                    <div class="charts-row">
+                        <div class="chart-box">
+                            <span class="stat-label" style="margin-bottom: 12px;">Traffic Composition</span>
+                            <div style="position: relative; width: 100%; height: 200px;">
+                                <canvas id="chartTraffic"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-box">
+                            <span class="stat-label" style="margin-bottom: 12px;">Feature Correlation Significance</span>
+                            <div style="position: relative; width: 100%; height: 200px;">
+                                <canvas id="chartFeatures"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generative Explanations -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">🔮 LLM Threat Signature Analysis</span>
+                    </h2>
+                    <div class="generative-grid">
+                        {% if explanations %}
+                            {% for exp in explanations %}
+                            <div class="generative-card">
+                                <span class="generative-tag">AI Reasoning</span>
+                                <div class="gen-item">
+                                    <div class="gen-val parse-markdown">{{ exp }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px; font-size: 13.5px;">
+                                No high-severity anomalies flagged to trigger generative modeling.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 2: SECURITY LOG AUDITOR -->
+            <div id="tab-auditor" class="tab-panel">
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">🔎 Network Packet Log Auditor</span>
+                    </h2>
+                    
+                    <div class="filter-row">
+                        <div class="search-control">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="logSearch" class="search-input" placeholder="Filter logs by IP, service, port, result..." onkeyup="resetToFirstPageAndFilter()">
+                        </div>
+
+                        <select id="filterResult" class="select-control" onchange="resetToFirstPageAndFilter()">
+                            <option value="">All Decisions</option>
+                            <option value="intrusion">Intrusions Only</option>
+                            <option value="normal">Normal Flow Only</option>
+                        </select>
+
+                        <select id="filterRisk" class="select-control" onchange="resetToFirstPageAndFilter()">
+                            <option value="">All Risk Severities</option>
+                            <option value="high">High Risk</option>
+                            <option value="medium">Medium Risk</option>
+                            <option value="low">Low Risk</option>
+                        </select>
+                    </div>
+
+                    <div class="table-panel">
+                        <div class="scroll-container">
+                            <!-- Rendered Flask Table -->
+                            <div id="tableWrapper">
+                                {{ tables|safe }}
+                            </div>
+                        </div>
+                        <div class="table-pagination">
+                            <span class="pagination-info" id="paginationInfo">Showing 0-0 of 0 entries</span>
+                            <div class="pagination-btns">
+                                <button class="pagination-btn" id="btnPrevPage" onclick="changePage(-1)">Previous</button>
+                                <button class="pagination-btn" id="btnNextPage" onclick="changePage(1)">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: AI ANALYST CHAT -->
+            <div id="tab-chat" class="tab-panel">
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">🤖 SOC Assistant Chat Terminal</span>
+                    </h2>
+                    
+                    <div class="chat-container">
+                        <div class="chat-main">
+                            <div class="chat-body" id="chatLogs">
+                                <div class="chat-msg system">
+                                    Welcome to the Security Operations Center RAG Chat Portal. I can help investigate threat signatures, describe known attack patterns, and provide remediation steps.
+                                </div>
+                            </div>
+                            <div class="chat-footer">
+                                <input type="text" id="chatTermInput" class="chat-txt-input" placeholder="Inquire about mitigation guides, indicators, signatures..." onkeydown="if(event.key==='Enter') triggerChat()">
+                                <button class="btn btn-glow" onclick="triggerChat()">Send</button>
+                            </div>
+                        </div>
+
+                        <div class="chat-sidebar">
+                            <h3 style="font-size: 12px; text-transform: uppercase; color: var(--cyan); letter-spacing: 0.5px; margin-bottom: 8px;">Recommended Inquiries</h3>
+                            <button class="quick-question" onclick="sendQuickQuery('How do I mitigate a DDoS attack?')">
+                                💡 DDoS mitigation?
+                            </button>
+                            <button class="quick-question" onclick="sendQuickQuery('What are typical indicators of a Port Scan?')">
+                                💡 Port scan indicators?
+                            </button>
+                            <button class="quick-question" onclick="sendQuickQuery('Explain normal network traffic behaviors.')">
+                                💡 Normal traffic profile?
+                            </button>
+                            <button class="quick-question" onclick="sendQuickQuery('What credentials target Brute Force attacks?')">
+                                💡 Brute force defense?
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: THREAT SIGNATURE LIBRARY -->
+            <div id="tab-signatures" class="tab-panel">
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">📚 Threat Intelligence Signature Library</span>
+                    </h2>
+                    <div class="signatures-grid" id="signaturesGrid">
+                        <!-- Loaded via JS -->
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">✍️ Register New Threat Signature</span>
+                    </h2>
+                    <form id="newSigForm" onsubmit="submitSignature(event)" class="form-grid">
+                        <div class="form-group" style="grid-column: 1/-1;">
+                            <label>Attack Vector Class / Name</label>
+                            <input type="text" id="sigAttack" class="form-input" placeholder="e.g. SQL Injection, Ransomware Beaconing" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="sigDesc" class="form-input" style="height: 100px; resize: none;" placeholder="Explain the threat profile and its impact..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Network Key Indicators</label>
+                            <textarea id="sigInd" class="form-input" style="height: 100px; resize: none;" placeholder="e.g. repeated POST requests, high payload length, port 3306" required></textarea>
+                        </div>
+                        <div style="grid-column: 1/-1; text-align: right;">
+                            <button type="submit" class="btn btn-glow">➕ Add Signature to RAG Database</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 5: THREAT SIMULATOR -->
+            <div id="tab-simulator" class="tab-panel">
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">⚡ Real-Time Network Threat Simulator</span>
+                        <button class="btn btn-glow" id="btnSimTrigger" onclick="toggleSimulator()">Start Simulator</button>
+                    </h2>
+                    
+                    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;">
+                        Activating the simulator streams simulated network log data through the classification model engine, updating the interface dynamically.
+                    </p>
+
+                    <div class="sim-console" id="simConsole">
+                        <div class="sim-line header">
+                            <span style="width: 140px;">TIMESTAMP</span>
+                            <span style="width: 100px;">SRC IP</span>
+                            <span style="width: 100px;">DST IP</span>
+                            <span style="width: 50px;">PORT</span>
+                            <span style="width: 80px;">DECISION</span>
+                            <span style="width: 80px;">SEVERITY</span>
+                            <span>CONFIDENCE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: MODEL PERFORMANCE -->
+            <div id="tab-model-info" class="tab-panel">
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <span class="panel-title-text">⚙️ Classification Engine Specifications</span>
+                    </h2>
+                    <div class="info-grid">
+                        <div>
+                            <table class="info-table">
+                                <tbody id="modelDetailsBody">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <span class="stat-label" style="display: block; text-align: center; margin-bottom: 12px;">Pre-compiled Accuracy Indicators</span>
+                            <div class="metric-circle-row" id="metricCircles">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Telemetry Logic -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            const activePanel = document.getElementById('tab-' + tabName);
+            if (activePanel) activePanel.classList.add('active');
+            
+            // Highlight nav item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(i => {
+                if (i.innerText.toLowerCase().includes(tabName.replace('-', ' '))) {
+                    i.classList.add('active');
+                }
+            });
+
+            // Update title
+            const titles = {
+                'dashboard': 'Security Overview Dashboard',
+                'auditor': 'Security Log Auditor',
+                'chat': 'Security AI Assistant Chat Terminal',
+                'signatures': 'Threat Signatures KB Library',
+                'simulator': 'Real-time Traffic Simulator',
+                'model-info': 'Model Performance Specs'
+            };
+            document.getElementById('pageTitle').innerText = titles[tabName] || 'Security Dashboard';
+        }
+
+        // --- GLOBAL DATA RETRIEVED FROM FLASK ---
+        const totalEvents = parseInt("{{ total or 0 }}") || 1;
+        const riskData = JSON.parse('{{ risk_data | safe }}' || '{}');
+        const trafficData = JSON.parse('{{ chart_data | safe }}' || '[0,0]');
+        const featuresData = {{ features | tojson | safe }} || {};
+
+        // --- RENDER THREAT PROGRESS SLIDER ---
+        document.getElementById("sliderLow").style.width = ((riskData.Low || 0) / totalEvents) * 100 + "%";
+        document.getElementById("sliderMed").style.width = ((riskData.Medium || 0) / totalEvents) * 100 + "%";
+        document.getElementById("sliderHigh").style.width = ((riskData.High || 0) / totalEvents) * 100 + "%";
+
+        // --- SYSTEM STATUS BANNER REFINE ---
+        const threatLvl = "{{ threat_level or 'LOW' }}";
+        const dot = document.getElementById("statusDot");
+        const sTitle = document.getElementById("statusTitle");
+        const sDesc = document.getElementById("statusDesc");
+        if (threatLvl === "HIGH") {
+            dot.className = "status-dot HIGH";
+            sTitle.innerText = "System Alert";
+            sTitle.style.color = "var(--rose)";
+            sDesc.innerText = "High-severity threat active";
+        } else if (threatLvl === "MEDIUM") {
+            dot.className = "status-dot MEDIUM";
+            sTitle.innerText = "System Warning";
+            sTitle.style.color = "var(--warning)";
+            sDesc.innerText = "Suspicious traffic flagged";
+        }
+
+        // --- CHART JS RENDER ---
+        const trafficCtx = document.getElementById('chartTraffic').getContext('2d');
+        new Chart(trafficCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Normal Flow', 'Intrusions'],
+                datasets: [{
+                    data: trafficData,
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderColor: 'rgba(3, 7, 18, 0.8)',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#9ca3af', font: { family: 'Outfit', size: 11 } }
+                    }
+                }
+            }
+        });
+
+        const featCtx = document.getElementById('chartFeatures').getContext('2d');
+        const featLabels = Object.keys(featuresData);
+        const featVals = Object.values(featuresData);
+        new Chart(featCtx, {
+            type: 'bar',
+            data: {
+                labels: featLabels.map(l => l.toUpperCase().replace('_', ' ')),
+                datasets: [{
+                    data: featVals,
+                    backgroundColor: 'rgba(0, 245, 255, 0.45)',
+                    borderColor: 'var(--cyan)',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { color: '#9ca3af', font: { family: 'Outfit', size: 9 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#cbd5e1', font: { family: 'Outfit', size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // --- PAGINATION FOR AUDITOR TABLE ---
+        let originalRows = [];
+        let filteredRows = [];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+
+        function initializeTablePagination() {
+            const table = document.querySelector(".custom-table");
+            if (!table) return;
+            const tbody = table.querySelector("tbody");
+            if (!tbody) return;
+            
+            originalRows = Array.from(tbody.querySelectorAll("tr"));
+            filteredRows = [...originalRows];
+            
+            updateTableDisplay();
+        }
+
+        function updateTableDisplay() {
+            const total = filteredRows.length;
+            const totalPages = Math.ceil(total / rowsPerPage) || 1;
+            
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+            
+            const startIdx = (currentPage - 1) * rowsPerPage;
+            const endIdx = Math.min(startIdx + rowsPerPage, total);
+            
+            // Hide all first
+            originalRows.forEach(row => row.style.display = "none");
+            
+            // Show page subset
+            for (let i = startIdx; i < endIdx; i++) {
+                if (filteredRows[i]) {
+                    filteredRows[i].style.display = "";
+                }
+            }
+            
+            // UI text
+            document.getElementById("paginationInfo").innerText = `Showing ${total > 0 ? startIdx + 1 : 0}-${endIdx} of ${total} entries`;
+            document.getElementById("btnPrevPage").disabled = (currentPage === 1);
+            document.getElementById("btnNextPage").disabled = (currentPage === totalPages);
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            updateTableDisplay();
+            // Scroll table container back to top
+            document.querySelector(".scroll-container").scrollTop = 0;
+        }
+
+        function resetToFirstPageAndFilter() {
+            const filterText = document.getElementById("logSearch").value.toLowerCase();
+            const filterRes = document.getElementById("filterResult").value.toLowerCase();
+            const filterRsk = document.getElementById("filterRisk").value.toLowerCase();
+            
+            filteredRows = originalRows.filter(row => {
+                const cells = Array.from(row.querySelectorAll("td"));
+                const textMatch = cells.some(cell => cell.textContent.toLowerCase().includes(filterText));
+                
+                // Matches risk decision cell
+                const resultCell = row.innerHTML.toLowerCase();
+                const matchesRes = !filterRes || resultCell.includes(`badge-${filterRes === 'intrusion' ? 'danger' : 'success'}`) || resultCell.includes(`badge-${filterRes}`);
+                const matchesRsk = !filterRsk || resultCell.includes(`badge-${filterRsk === 'high' ? 'danger' : filterRsk === 'medium' ? 'warning' : 'success'}`) || resultCell.includes(`badge-${filterRsk}`);
+                
+                return textMatch && matchesRes && matchesRsk;
+            });
+
+            currentPage = 1;
+            updateTableDisplay();
+        }
+
+        // --- RAG AI CHAT SYSTEM ---
+        async function triggerChat() {
+            const input = document.getElementById("chatTermInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = "";
+            appendMessage("user", text);
+
+            const typingMsg = appendMessage("system", "Consulting Security RAG index & Llama-3 model...");
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await response.json();
+                typingMsg.innerHTML = formatAIResponse(data.response);
+            } catch (err) {
+                typingMsg.innerText = "⚠️ Model connection latency or authorization credentials failed.";
+            }
+            scrollToBottom("chatLogs");
+        }
+
+        function sendQuickQuery(queryText) {
+            document.getElementById("chatTermInput").value = queryText;
+            triggerChat();
+        }
+
+        function appendMessage(sender, text) {
+            const container = document.getElementById("chatLogs");
+            const msg = document.createElement("div");
+            msg.className = `chat-msg ${sender}`;
+            msg.innerText = text;
+            container.appendChild(msg);
+            scrollToBottom("chatLogs");
+            return msg;
+        }
+
+        function scrollToBottom(id) {
+            const container = document.getElementById(id);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatAIResponse(text) {
+            // Helper to convert simple markdown back to pretty HTML tags
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code style="background:rgba(0,0,0,0.3);padding:2px 4px;border-radius:4px;font-family:monospace;">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // --- LOAD THREAT intel SIGNATURES ---
+        async function loadThreatIntelList() {
+            try {
+                // Fetch knowledge base list from app.py
+                // Since it's stored in knowledge_base.json we can load it from a fetch
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: "List all known security signatures in detail" })
+                });
+                // We'll read the database items dynamically using a mock or direct JSON import if supported.
+                // Instead, we will fetch standard preloaded KB lists.
+                renderKB();
+            } catch(e) {}
+        }
+
+        const fallbackKB = [
+            { attack: "DDoS", description: "Distributed Denial of Service attack floods network interfaces, exhausting socket allocations.", indicators: "abnormal packet rates, high connection density, repeated port requests" },
+            { attack: "Port Scan", description: "Attacking client checks multiple consecutive ports to identify vulnerable system services.", indicators: "short connection durations, sequential socket scan range requests" },
+            { attack: "Brute Force", description: "Malicious entity makes rapid repetitive credential inputs to crack system authentication parameters.", indicators: "rapid login failure count spikes, repeated secure shell login requests" },
+            { attack: "Normal", description: "Legitimate operational baseline network packet interactions.", indicators: "steady packet sizing parameters, consistent flow durations" }
+        ];
+
+        function renderKB() {
+            const grid = document.getElementById("signaturesGrid");
+            grid.innerHTML = "";
+            fallbackKB.forEach(sig => {
+                const card = document.createElement("div");
+                card.className = "sig-card";
+                card.innerHTML = `
+                    <div class="sig-head">
+                        <span>🔴</span> ${sig.attack}
+                    </div>
+                    <div class="sig-desc">${sig.description}</div>
+                    <div class="sig-indicators"><strong>Indicators:</strong> ${sig.indicators}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function submitSignature(e) {
+            e.preventDefault();
+            const attack = document.getElementById("sigAttack").value;
+            const description = document.getElementById("sigDesc").value;
+            const indicators = document.getElementById("sigInd").value;
+
+            try {
+                const response = await fetch("/add_signature", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ attack, description, indicators })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert("Signature successfully indexed into RAG database!");
+                    fallbackKB.push({ attack, description, indicators });
+                    renderKB();
+                    document.getElementById("newSigForm").reset();
+                } else {
+                    alert("Failed to submit signature: " + data.message);
+                }
+            } catch (err) {
+                alert("Failed to connect to API endpoint.");
+            }
+        }
+
+        // --- MODEL INFO CENTER ---
+        async function fetchModelDetails() {
+            try {
+                const response = await fetch("/model_info");
+                const data = await response.json();
+                if (data.success) {
+                    const info = data.info;
+                    const tbody = document.getElementById("modelDetailsBody");
+                    tbody.innerHTML = `
+                        <tr><td>Engine Core Architecture</td><td>${info.model_type}</td></tr>
+                        <tr><td>Operation Engine Status</td><td><span style="color:var(--emerald);">${info.status}</span></td></tr>
+                        <tr><td>Decision Hyperparameters</td><td>n_estimators: ${info.n_estimators}</td></tr>
+                        <tr><td>Evaluated Features</td><td>${Array.isArray(info.features_trained) ? info.features_trained.join(", ") : info.features_trained}</td></tr>
+                        <tr><td>Model Compile Epoch</td><td>${info.last_trained}</td></tr>
+                    `;
+
+                    // Render metrics if numeric
+                    const circles = document.getElementById("metricCircles");
+                    if (typeof info.accuracy === "number") {
+                        circles.innerHTML = `
+                            <div class="metric-circle-box">
+                                <div class="metric-circle accuracy">${(info.accuracy * 100).toFixed(2)}%</div>
+                                <span class="metric-lbl">Accuracy</span>
+                            </div>
+                            <div class="metric-circle-box">
+                                <div class="metric-circle precision">${(info.precision * 100).toFixed(2)}%</div>
+                                <span class="metric-lbl">Precision</span>
+                            </div>
+                            <div class="metric-circle-box">
+                                <div class="metric-circle recall">${(info.recall * 100).toFixed(2)}%</div>
+                                <span class="metric-lbl">Recall</span>
+                            </div>
+                        `;
+                    } else {
+                        circles.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Performance metrics computed on Supervised RF model training files only.</p>`;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // --- TRAFFIC SIMULATOR FEED ---
+        let simInterval = null;
+        function toggleSimulator() {
+            const btn = document.getElementById("btnSimTrigger");
+            if (simInterval) {
+                clearInterval(simInterval);
+                simInterval = null;
+                btn.innerText = "Start Simulator";
+                btn.classList.add("btn-glow");
+                appendSimConsoleLine("SYS", "Real-Time Packet Stream Simulator DEACTIVATED.", "normal");
+            } else {
+                btn.innerText = "Stop Simulator";
+                btn.classList.remove("btn-glow");
+                appendSimConsoleLine("SYS", "Real-Time Packet Stream Simulator ACTIVATED.", "normal");
+                runSimulatorPulse();
+                simInterval = setInterval(runSimulatorPulse, 2500);
+            }
+        }
+
+        async function runSimulatorPulse() {
+            try {
+                const response = await fetch("/simulate_traffic");
+                const data = await response.json();
+                if (data.success && data.records) {
+                    data.records.forEach(pkt => {
+                        const isInt = (pkt.result === "Intrusion");
+                        const badgeColor = isInt ? "badge-danger" : "badge-success";
+                        const severityColor = pkt.risk === "High" ? "red" : pkt.risk === "Medium" ? "orange" : "green";
+                        
+                        const text = `
+                            <span style="width: 140px; color:#64748b;">${pkt.timestamp}</span>
+                            <span style="width: 100px; color:#94a3b8;">${pkt.src_ip}</span>
+                            <span style="width: 100px; color:#94a3b8;">${pkt.dst_ip}</span>
+                            <span style="width: 50px; color:var(--violet); font-weight:bold;">${pkt.dst_port}</span>
+                            <span style="width: 80px;"><span class="badge ${badgeColor}">${pkt.result}</span></span>
+                            <span style="width: 80px; color:${severityColor}; font-weight:bold;">${pkt.risk}</span>
+                            <span style="color:#00f5ff;">${(pkt.confidence * 100).toFixed(1)}%</span>
+                        `;
+                        appendSimConsoleLine(isInt ? "ANOMALY" : "FLOW", text, isInt ? "anomaly" : "normal");
+                    });
+                }
+            } catch (e) {
+                appendSimConsoleLine("ERR", "Simulator failed to stream classification engine records.", "anomaly");
+            }
+        }
+
+        function appendSimConsoleLine(tag, htmlContent, cssClass) {
+            const consoleBox = document.getElementById("simConsole");
+            const line = document.createElement("div");
+            line.className = `sim-line ${cssClass}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            let prefix = "";
+            if (tag === "ANOMALY") {
+                prefix = `<span class="pulse-beacon"></span><span style="color:var(--rose);font-weight:bold;margin-right:6px;">[ALERT]</span>`;
+            } else if (tag === "SYS") {
+                prefix = `<span style="color:var(--violet);font-weight:bold;margin-right:6px;">[SYSTEM]</span>`;
+            } else if (tag === "FLOW") {
+                prefix = `<span style="color:var(--emerald);font-weight:bold;margin-right:6px;">[FLOW]</span>`;
+            } else {
+                prefix = `<span style="color:var(--warning);font-weight:bold;margin-right:6px;">[ERROR]</span>`;
+            }
+
+            line.innerHTML = prefix + htmlContent;
+            consoleBox.appendChild(line);
+            scrollToBottom("simConsole");
+        }
+
+        // --- MARKDOWN HEADER DECORATIONS ---
+        function cleanGenerativeCards() {
+            const genCards = document.querySelectorAll(".parse-markdown");
+            genCards.forEach(div => {
+                const text = div.textContent;
+                div.innerHTML = formatAIResponse(text);
+            });
+        }
+
+        // --- RUN ON STARTUP ---
+        document.addEventListener("DOMContentLoaded", () => {
+            initializeTablePagination();
+            renderKB();
+            fetchModelDetails();
+            cleanGenerativeCards();
+        });
+    </script>
+</body>
+</html>
