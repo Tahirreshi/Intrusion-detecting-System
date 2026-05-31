@@ -265,7 +265,6 @@ USER QUESTION:
     except Exception as e:
         return jsonify({"response": f"⚠️ AI Chat failed: {str(e)}"})
 
-
 # ------------------ ADD SIGNATURE API ENDPOINT ------------------
 @app.route("/add_signature", methods=["POST"])
 def add_signature():
